@@ -1,0 +1,10 @@
+{
+  "projectConfig": {
+    "projectName": "Plugin",
+    "mongodbUri": "mongodb+srv://dev:mnz8lFezoVQBDg4C@plugin.5c9kl5i.mongodb.net/Plugin?retryWrites=true&w=majority"
+  },
+  "cardQueries": {
+    "card-0": "Get all users",
+    "card-1": "How many users are they"
+  }
+}

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Windsurf Query Dashboard</title>
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <!-- JQuery (required by DataTables) -->
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <!-- DataTables JS -->
+    <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #148638;
+            --primary-hover: #0f663b;
+            --danger-color: #dc3545;
+            --light-gray: #f8f9fa;
+            --medium-gray: #e9ecef;
+            --dark-gray: #6c757d;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-family);
+            margin: 0;
+            background-color: var(--light-gray);
+            color: #1c1e21;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- App Container --- */
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        /* --- Navbar --- */
+        .navbar {
+            background-color: white;
+            padding: 0 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        .logo span {
+            font-weight: normal;
+        }
+        #logout-btn {
+            background: none;
+            border: 1px solid var(--danger-color);
+            color: var(--danger-color);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+        }
+        #logout-btn:hover {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        /* --- Page Styles --- */
+        .page {
+            flex-grow: 1;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+        }
+        .form-container h1 {
+            margin-top: 0;
+            margin-bottom: 24px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+        }
+        .form-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .form-btn:hover {
+            background-color: var(--primary-hover);
+        }
+        .error-message {
+            color: var(--danger-color);
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        /* --- Dashboard Page --- */
+        #dashboard-page {
+            align-items: stretch;
+        }
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: background-color 0.3s, transform 0.3s;
+        }
+        .fab:hover {
+            background-color: var(--primary-hover);
+            transform: scale(1.05);
+        }
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+            width: 100%;
+            align-items: start; /* Changed from stretch to start */
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--medium-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .query-area { flex-grow: 1; }
+        .query-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 60px;
+            box-sizing: border-box;
+            margin-bottom: 12px;
+        }
+        .card-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-left: 12px;
+        }
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .submit-btn { background-color: var(--primary-color); color: white; }
+        .submit-btn:hover { background-color: var(--primary-hover); }
+        .edit-btn { background-color: var(--medium-gray); color: #333; }
+        .edit-btn:hover { background-color: #d4d9de; }
+        .delete-btn { background-color: var(--light-gray); color: var(--danger-color); }
+        .delete-btn:hover { background-color: var(--medium-gray); }
+        .results-output {
+            padding: 16px;
+            background-color: var(--light-gray);
+            flex-grow: 1;
+            /* Removed min-height and overflow-y to allow auto-sizing */
+        }
+        .results-output:empty::before {
+            content: "Query results will appear here...";
+            color: var(--dark-gray);
+            font-style: italic;
+        }
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="app-container" class="app-container"></div>
+
+    <!-- Main App Template -->
+    <template id="app-template">
+        <nav class="navbar hidden">
+            <div class="logo">Lea<span>Tech</span></div>
+            <button id="logout-btn">Logout</button>
+        </nav>
+        <main id="main-content" class="page"></main>
+    </template>
+
+    <!-- Page Templates -->
+    <template id="login-page-template">
+        <div class="form-container">
+            <h1>Login</h1>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" value="admin" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" value="password" required>
+                </div>
+                <button type="submit" class="form-btn">Login</button>
+                <p id="login-error" class="error-message hidden"></p>
+            </form>
+        </div>
+    </template>
+
+    <template id="setup-page-template">
+        <div class="form-container">
+            <h1>Project Setup</h1>
+            <form id="setup-form">
+                <div class="form-group">
+                    <label for="project-name">Project Name</label>
+                    <input type="text" id="project-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="mongodb-uri">MongoDB URI</label>
+                    <input type="password" id="mongodb-uri" required>
+                </div>
+                <button type="submit" class="form-btn">Save Project</button>
+            </form>
+        </div>
+    </template>
+
+    <template id="dashboard-page-template">
+        <div id="card-container" class="card-container"></div>
+        <button id="add-card-btn" class="fab">+</button>
+    </template>
+
+    <!-- Card Template (for dashboard) -->
+    <template id="card-template">
+        <div class="card">
+            <div class="card-header">
+                <div class="query-area">
+                    <textarea class="query-input" placeholder="Enter your natural language query..."></textarea>
+                    <button class="btn submit-btn">Submit</button>
+                </div>
+                <div class="card-controls">
+                    <button class="btn edit-btn hidden">✏️</button>
+                    <button class="btn delete-btn">🗑️</button>
+                </div>
+            </div>
+            <div class="results-output"></div>
+        </div>
+    </template>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
